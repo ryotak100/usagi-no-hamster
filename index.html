@@ -1,0 +1,125 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>うさぎのハムスター</title>
+<style>
+html{-webkit-text-size-adjust:100%}button{-webkit-appearance:none;appearance:none;min-width:44px;min-height:44px;-webkit-touch-callout:none}*{-webkit-user-select:none}
+*{box-sizing:border-box;touch-action:manipulation;user-select:none}
+body{margin:0;background:linear-gradient(#91dcfa,#dbf8ff 31%,#b9e881 31%,#d9f399);color:#653e32;text-align:center;font:900 min(2.45dvh,4.5vw)/1.45 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100dvh;pointer-events:none}
+main{position:relative;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+h1{font-size:min(6.8dvh,9vw);margin:0;letter-spacing:.02em;line-height:1.3;paint-order:stroke fill;-webkit-text-stroke:.18em #fffdf2;filter:drop-shadow(0 .07em #75493530)}
+h1 span{color:#ee7260}
+.stats{display:flex;gap:.6em;align-items:center}
+.stats>div,button,.badge{background:#fffdf1;border:0;border-radius:3em;box-shadow:0 .19em #65442628;color:inherit;font:inherit}
+.stats>div{padding:.14em .9em .25em;min-width:7em}
+b{font-size:1.45em;font-weight:900;color:#df6249;display:inline-block;min-width:1.45em}
+button{cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+#pause{width:2.45em;height:2.45em}
+#field{width:min(93vw,80dvh);height:min(85vw,56dvh);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1dvh 1vw}
+.hole{position:relative;background:none;box-shadow:none;cursor:default}
+.hole:before{content:"";position:absolute;inset:70% 9% 0;border-radius:50%;background:#734637;box-shadow:inset 0 .45em #54362c,0 .22em #f7df91,0 .42em #94cb5d}
+.clip{position:absolute;inset:0 9% 0;overflow:hidden;clip-path:ellipse(50% 15% at 50% 85%);clip-path:polygon(0 0,100% 0,100% 85%,96% 90%,88% 94.8%,75% 98%,60% 99.7%,50% 100%,40% 99.7%,25% 98%,12% 94.8%,4% 90%,0 85%)}
+.rabbit{height:100%;width:100%;transform:translateY(102%);transition:transform .15s}
+.up .rabbit{transform:none;cursor:pointer}
+.up g.head{animation:bob 1.45s infinite ease-in-out;transform-origin:60px 120px}
+@keyframes bob{50%{transform:translateY(4px) rotate(3deg)}}
+.pop{position:absolute;pointer-events:none;left:45%;top:10%;font-size:1.7em;color:#ee5f40;-webkit-text-stroke:5px white;paint-order:stroke fill;animation:pop .6s forwards}
+@keyframes pop{to{transform:translateY(-110%);opacity:0}}
+footer{height:6em;display:grid;justify-items:center;align-content:center;gap:.55em}
+.primary{background:#ff7862;color:white;border:.14em solid #fff9e7;box-shadow:0 .19em #c55341,0 .32em #77583133;font-size:1.35em;padding:.24em 2.3em .36em;letter-spacing:.06em}
+button:active{translate:0 3px}
+.badge{padding:.35em 1.25em}
+dialog{border:none;color:inherit;border-radius:1.6em;background:#fffbea;padding:1.6em 2em 2em;box-shadow:0 .4em #643b2433}
+dialog::backdrop{background:#314c4959;backdrop-filter:blur(4px)}
+h2,p{margin:0 0 .7em}
+[hidden]{display:none!important}
+@media(max-aspect-ratio:3/5){#field{height:99vw}}
+</style>
+<svg id="scene" aria-hidden="true"></svg>
+<main>
+<h1><span>うさぎ</span>のハムスター</h1>
+<div class="stats"><div>のこり <b id="time">30</b> 秒</div><div>みつけた <b id="score">0</b> 匹</div><button id="pause" hidden aria-label="一時停止">Ⅱ</button></div>
+<section id="field" aria-label="うさぎのいる草原"></section>
+<footer id="intro">顔を出したうさぎをタップしよう！<button id="start" class="primary">▶ スタート</button></footer>
+<footer id="play" hidden><div class="badge" id="record"></div></footer>
+</main>
+<dialog id="modal"><h2 id="heading"></h2><p id="result"></p><button class="primary" id="again"></button></dialog>
+<script>
+const $=id=>document.getElementById(id)
+function landscape(){
+ const w=innerWidth,h=innerHeight,s=Math.min(w/540,h/800),y=h*.31
+ let a=''
+ function stamp(x,y,k,shape){a+='<g transform="translate('+x+' '+y+') scale('+k+')">'+shape+'</g>'}
+ const cloud='<path fill="#fffef5" d="M-72 0Q-98 -38 -48 -35C-42 -92 31 -92 37 -45Q85 -50 79 -10Q76 6 50 6H-55Z"/>'
+ stamp(.09*w,h*.145,s,cloud);stamp(.88*w,h*.12,s*.82,cloud);stamp(.72*w,h*.21,s*.4,cloud)
+ for(let i=0;i<2;i++)stamp(i*w,y,s,'<ellipse rx="'+w*.46/s+'" ry="94" fill="#87ce85"/><ellipse cx="'+(i?1:-1)*-w*.23/s+'" rx="'+w*.29/s+'" ry="52" fill="#a4dc79"/>')
+ for(let i=0;i<w/s+70;i+=64)stamp(i,y,s,'<path stroke="#ffedbc" stroke-width="13" d="M0 -18h66"/><path fill="#fff6d9" d="M0 0v-38l10 -9 10 9V0Z"/>')
+ a+='<ellipse cx="'+w/2+'" cy="'+(y+36*s)+'" rx="'+w*.79+'" ry="'+60*s+'" fill="#b9e881"/>'
+ let seed=45,rand=()=> (seed=seed*16807%2147483647)/2147483647
+ for(let i=0;i<w*h/(s*s*3900);i++){
+ let x=w*rand(),v=h*(.338+.66*rand())
+ let flower=rand()<.24&&Math.abs(x-w/2)>Math.min(.39*w,.36*h)
+ stamp(x,v,s*(.45+rand()*.72),flower?'<path d="M0 0v15q-15 1 -14 -8Q0 8 0 15" fill="#70be55" stroke="#70be55" stroke-width="3"/><g fill="'+(rand()<.5?'#ffaaa2':'#fffef2')+'">'+Array.from({length:5},(_,j)=>'<circle transform="rotate('+72*j+')" cy="-7" r="6"/>').join('')+'</g><circle r="5" fill="#ffbd41"/>':'<path d="M0 0q-4 -8 -11 -9l6 10M2 0q0 -12 8 -14L6 0" fill="#93ce60" opacity=".65"/>')
+ }
+ $('scene').innerHTML=a
+}
+landscape();onresize=landscape
+const colors=['#fffaf1','#f7c293','#c5bdd8','#ffe0da']
+function rabbit(i){
+const c=colors[i%4]
+return '<svg class="rabbit" viewBox="0 0 120 140" preserveAspectRatio="xMidYMax meet"><g class="head" stroke="#654032" stroke-width="3.4" fill="'+c+'">'+
+[-1,1].map(d=>'<g transform="translate('+(60+d*23)+' 42) rotate('+(d*(i%3===0?17:8))+')"><ellipse rx="14" ry="37"/><ellipse rx="7" ry="27" fill="#ffa6a6" stroke="none"/></g>').join('')+
+'<ellipse cx="60" cy="133" rx="42" ry="33"/><path d="M34 54C51 47 69 47 86 54C103 61 115 81 110 100C105 119 86 125 60 125S15 119 10 100C5 81 17 61 34 54" /><path stroke="none" d="M26 62L32 49H88L94 62Z"/><g stroke="none" fill="#563329"><ellipse cx="39" cy="88" rx="4.8" ry="6.3"/><ellipse cx="81" cy="88" rx="4.8" ry="6.3"/><circle cx="40" cy="86" r="1.6" fill="white"/><circle cx="82" cy="86" r="1.6" fill="white"/><ellipse cx="27" cy="100" rx="9" ry="5" fill="#ff9e99"/><ellipse cx="93" cy="100" rx="9" ry="5" fill="#ff9e99"/></g><path d="M53 98q3 6 7 0 4 6 7 0M58 95h4l-2 2Z" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="32" cy="129" rx="12" ry="10"/><ellipse cx="88" cy="129" rx="12" ry="10"/></g></svg>'
+}
+let mode='ready',score=0,best=0,left=30000,last,next=0
+try{best=Number(localStorage.bunnyMeadowBest)||0}catch{}
+const holes=Array.from({length:9},(_,i)=>{
+ let el=document.createElement('button')
+ el.className='hole';el.innerHTML='<div class="clip">'+rabbit(i)+'</div>'
+ el.setAttribute('aria-label',(i+1)+'番の穴')
+ el.onclick=()=>{
+ if(mode!=='running'||!el.classList.contains('up'))return
+ tick();if(mode!=='running'||!el.classList.contains('up'))return
+ hide(el);$('score').textContent=++score
+ let p=document.createElement('span');p.className='pop';p.textContent='+1';el.append(p);setTimeout(()=>p.remove(),610)
+ }
+ $('field').append(el);return el
+})
+function hide(el){el.classList.remove('up');el.life=0}
+function show(el){el.classList.add('up');el.life=950+left/40}
+;[0,2,4,7].forEach(i=>show(holes[i]))
+function start(){
+ holes.forEach(hide);score=0;left=30000;next=0
+ $('intro').hidden=true;$('play').hidden=$('pause').hidden=false
+ $('record').textContent='ベスト記録　'+best+' 匹'
+ $('score').textContent=0;resume()
+}
+function resume(){mode='running';last=performance.now();tick()}
+function tick(){
+ if(mode!=='running')return
+ let now=performance.now(),dt=now-last;last=now;left=Math.max(0,left-dt);next-=dt
+ $('time').textContent=Math.ceil(left/1000)
+ if(!left){
+ mode='over';holes.forEach(hide)
+ $('heading').textContent=score>best?'新記録！':'タイムアップ！'
+ best=Math.max(score,best);try{localStorage.bunnyMeadowBest=best}catch{}
+ $('result').innerHTML='<b>'+score+'</b> 匹みつけたよ！<br>ベスト記録　'+best+' 匹'
+ $('again').textContent='もう一度';$('modal').showModal();return
+ }
+ holes.forEach(el=>{if(el.life>0&&(el.life-=dt)<=0)hide(el)})
+ if(next<=0){
+ const empty=holes.filter(el=>!el.life&&!el.querySelector('.pop'))
+ if(empty.length)show(empty[Math.floor(Math.random()*empty.length)])
+ next=380+left/80
+ }
+}
+function pause(){
+ if(mode!=='running')return
+ mode='paused';$('heading').textContent='ひとやすみ';$('result').textContent='のこり '+Math.ceil(left/1000)+' 秒'
+ $('again').textContent='つづける';$('modal').showModal()
+}
+$('start').onclick=start;$('pause').onclick=pause
+$('modal').oncancel=e=>e.preventDefault()
+$('again').onclick=()=>{$('modal').close();mode==='paused'?resume():start()}
+document.onvisibilitychange=()=>{if(document.hidden)pause()}
+setInterval(tick,30)
+</script></html>
